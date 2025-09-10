@@ -1,0 +1,83 @@
+<!-- Copyright © 2025 Autumn Schreiber, Licensed Under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ -->
+<body>
+    <textarea placeholder="write a sentence here" id="inputbox"></textarea><button onclick="learn()">learn</button><button onclick="predict()">predict</button>
+    <p></p>
+    <span id="outputbox"></span>
+    <div id="buttonbox"></div>
+</body>
+<script>
+    userinput="";
+    userinputsplit=[];
+    buttonword="";
+    beforewords=[];
+    nouns=[];
+    probablenoun="";
+    nounfrombeforeword="";
+    selectednoun="";
+    function learn(word){
+        document.getElementById("buttonbox").innerHTML="";
+        document.getElementById("outputbox").textContent="";
+        userinput=document.getElementById("inputbox").value;
+        userinputsplit=userinput.split(" ");
+        if(!word){
+            for(var i=0; i < userinputsplit.length; i++){
+                buttonword=userinputsplit[i];
+                document.getElementById("buttonbox").innerHTML+="<button onclick=\"learn(\'"+buttonword+"\')\">"+buttonword+"</button>"
+                document.getElementById("outputbox").textContent="Please select the noun:";
+            };
+        }else{
+            for(var i=0; i < userinputsplit.length; i++){
+                if(userinputsplit[i]==word){
+                    beforewords.push(userinputsplit[(i-1)]);
+                    nouns.push(userinputsplit[i]);
+                };
+            };
+        };
+    };
+
+    function predict(word, correctness){
+        document.getElementById("buttonbox").innerHTML="";
+        document.getElementById("outputbox").textContent="";
+        userinput=document.getElementById("inputbox").value;
+        userinputsplit=userinput.split(" ");
+        if(word && correctness){
+            if(correctness==true){
+                nouns.push(word);
+            }else if(correctness == false){
+                for(var i=0; i < userinputsplit.length; i++){
+                    if(userinputsplit[i]==word){
+                        for(var n=0; n < nouns.length; n++){
+                            if(userinputsplit[i] == nouns[n]){
+                                nouns.splice(n,1);
+                            };
+                        };
+                    };
+                };
+            };
+            return;
+        };
+        probablenoun="";
+        selectednoun="";
+        for(var i=0; i < userinputsplit.length; i++){
+            for(var n=0; n < beforewords.length; n++){
+                if(userinputsplit[i] == beforewords[n]){
+                    probablenoun=userinputsplit[(i+1)];
+                };
+            };
+            for(var n=0; n < nouns.length; n++){
+                if(userinputsplit[i] == nouns[n]){
+                    selectednoun=userinputsplit[(i)];
+                };
+            };
+        };
+        if(selectednoun == "" && probablenoun != ""){
+            selectednoun = probablenoun;
+        }else if(selectednoun == "" && probablenoun == ""){
+            selectednoun = "none"
+        };
+        document.getElementById("outputbox").textContent="I think the noun is: "+selectednoun+". Am I correct?";
+        document.getElementById("buttonbox").innerHTML+="<button onclick=\"predict(\'"+selectednoun+"\', true)\">"+"yes"+"</button>";
+        document.getElementById("buttonbox").innerHTML+="<button onclick=\"predict(\'"+selectednoun+"\', false)\">"+"no"+"</button>";
+    };
+
+</script>
